@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# SwiftPM build artifacts
+.build/
+.swiftpm/
+
+# Keep dependency lockfile for consistent builds
+!.swiftpm/Package.resolved
+
+# Older SwiftPM folder (rare, harmless to ignore)
+Packages/
+
+# Xcode user data (if you open Package.swift in Xcode)
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# Xcode-generated workspace metadata for SwiftPM
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.swiftpm/configuration/registries.json
+
+# Test / build outputs
+*.xcresult
+*.xccovreport
+
+# Secrets / credentials
+.netrc
