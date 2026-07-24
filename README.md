@@ -60,19 +60,19 @@ import FluxSdk
 
 ```mermaid
 flowchart LR
-    UI[SwiftUI / UIKit]
+    UI["SwiftUI / UIKit"]
     VM[FluxViewModel]
     AC[FluxActionCreator]
     R[FluxReducer]
     ST[FluxStore]
 
-    UI -->|send input| VM
+    UI -->|"send input"| VM
     VM --> AC
-    AC -->|sendAction| VM
+    AC -->|"sendAction"| VM
     VM --> R
     VM --> ST
-    ST -->|onEvent Output| VM
-    VM -->|@Published state + onEvent| UI
+    ST -->|"onEvent Output"| VM
+    VM -->|"Published state and onEvent"| UI
 ```
 
 1. UI calls `send` with a `FluxEvent` where `asInput != nil` (output-only events are ignored).
