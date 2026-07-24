@@ -66,13 +66,14 @@ flowchart LR
     R[FluxReducer]
     ST[FluxStore]
 
-    UI -->|"send input"| VM
-    VM --> AC
-    AC -->|"sendAction"| VM
-    VM --> R
-    VM --> ST
-    ST -->|"onEvent Output"| VM
-    VM -->|"Published state and onEvent"| UI
+    UI -->|"1 send input"| VM
+    VM -->|"2 handle"| AC
+    AC -->|"3 sendAction"| VM
+    VM -->|"4 reduce"| R
+    R -->|"5 new state"| VM
+    VM -->|"6 accept"| ST
+    ST -->|"7 onEvent"| VM
+    VM -->|"8 state and onEvent"| UI
 ```
 
 1. UI calls `send` with a `FluxEvent` where `asInput != nil` (output-only events are ignored).
