@@ -59,28 +59,35 @@ import FluxSdk
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     UI["SwiftUI / UIKit"]
-    VM[FluxViewModel]
+    VM1[FluxViewModel]
     AC[FluxActionCreator]
     R[FluxReducer]
     ST[FluxStore]
+    VM2[FluxViewModel]
 
-    UI -->|"1 send input"| VM
-    VM -->|"2 handle"| AC
-    AC -->|"3 sendAction"| VM
-    VM -->|"4 reduce"| R
-    R -->|"5 new state"| VM
-    VM -->|"6 accept"| ST
-    ST -->|"7 onEvent"| VM
-    VM -->|"8 state and onEvent"| UI
+    UI -->|"send input"| VM1
+    VM1 -->|"handle input"| AC
+    AC -->|"Action"| R
+    R -->|"new State"| ST
+    ST -->|"Output via onEvent"| VM2
+    VM2 -->|"Published state and onEvent"| UI
 ```
 
+Logical pipeline (what the diagram shows):
+
+`UI → ViewModel → ActionCreator → Reducer → Store → ViewModel → UI`
+
+`FluxViewModel` is the **orchestrator**: it owns the `sendAction` callback so ActionCreator never talks to Reducer/Store directly. Inside that callback the code still runs in order:
+
+`reduce(action)` → `store.accept(state)` → publish `@Published` + flush `onEvent`.
+
 1. UI calls `send` with a `FluxEvent` where `asInput != nil` (output-only events are ignored).
-2. The ViewModel snapshots `currentState` and calls `ActionCreator.handle`.
+2. ViewModel snapshots `currentState` and calls `ActionCreator.handle`.
 3. Each `sendAction` runs on the **flux queue** (re-entrant / sync when already on that queue).
-4. The Reducer updates state → `store.accept(state:)`.
-5. The Store may call `onEvent` multiple times inside `accept`; the ViewModel **batches** outputs, then on **main**:
+4. Reducer updates state → `store.accept(state:)`.
+5. Store may call `onEvent` multiple times inside `accept`; ViewModel **batches** outputs, then on **main**:
    - assigns `@Published state` if changed (`FluxState: Equatable`)
    - emits each output through a `PassthroughSubject` (`onEvent`)
 
